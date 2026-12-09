@@ -1,0 +1,292 @@
+{
+  "k_escolhido": 6,
+  "curva_kmeans": [
+    {
+      "k": 2,
+      "inercia": 10514375.0,
+      "silhouette": 0.13679471611976624
+    },
+    {
+      "k": 3,
+      "inercia": 9466906.0,
+      "silhouette": 0.1393691748380661
+    },
+    {
+      "k": 4,
+      "inercia": 8809846.0,
+      "silhouette": 0.12959599494934082
+    },
+    {
+      "k": 5,
+      "inercia": 8306623.0,
+      "silhouette": 0.137681245803833
+    },
+    {
+      "k": 6,
+      "inercia": 7958633.0,
+      "silhouette": 0.141988605260849
+    },
+    {
+      "k": 7,
+      "inercia": 7711564.0,
+      "silhouette": 0.11971483379602432
+    },
+    {
+      "k": 8,
+      "inercia": 7479855.5,
+      "silhouette": 0.1270391196012497
+    },
+    {
+      "k": 9,
+      "inercia": 7273382.5,
+      "silhouette": 0.13055509328842163
+    },
+    {
+      "k": 10,
+      "inercia": 7089813.5,
+      "silhouette": 0.11128968745470047
+    },
+    {
+      "k": 11,
+      "inercia": 6933651.5,
+      "silhouette": 0.10779870301485062
+    },
+    {
+      "k": 12,
+      "inercia": 6790237.0,
+      "silhouette": 0.1064586490392685
+    }
+  ],
+  "tempo_kmeans_pixels_s": 11.596111536026001,
+  "pureza_global_kmeans": 0.25904882154882153,
+  "ari_kmeans_k9": 0.07143657998795637,
+  "nmi_kmeans_k9": 0.13722000634231052,
+  "estabilidade_sementes": {
+    "seeds": [
+      42,
+      7,
+      2026
+    ],
+    "ari_medio": 0.9628224547665866,
+    "ari_desvio": 0.0223920482805297,
+    "ari_minimo": 0.9463542267410333,
+    "ari_maximo": 0.9944809970236159,
+    "pares": [
+      0.9476321405351104,
+      0.9944809970236159,
+      0.9463542267410333
+    ]
+  },
+  "estabilidade_subamostra": {
+    "fracao": 0.8,
+    "n_amostras": 3802,
+    "ari_medio_subamostras": 0.961519227178009,
+    "ari_minimo_subamostras": 0.9520981481411289,
+    "ari_medio_vs_completo": 0.7737381049286305
+  },
+  "hierarquico": {
+    "n_amostra": 300,
+    "ari_ward_vs_average": 0.013435128002805727,
+    "ari_ward_vs_kmeans": 0.5849579849855692,
+    "ari_average_vs_kmeans": 0.009367593438902118
+  },
+  "dbscan": {
+    "min_samples": 5,
+    "eps_pca": [
+      27.535,
+      36.713,
+      45.892,
+      55.07
+    ],
+    "eps_pixels": [
+      33.415,
+      44.554,
+      55.692,
+      66.831
+    ]
+  },
+  "resumo": [
+    {
+      "espaco": "PCA (50 componentes)",
+      "algoritmo": "K-Means",
+      "hiperparametros": "K=6, n_init=10, semente=42",
+      "n_grupos": 6,
+      "n_ruidos": 0,
+      "silhouette": 0.141988605260849,
+      "davies_bouldin": 1.9767528808979342,
+      "calinski_harabasz": 507.1361011953203,
+      "ari": 0.060320623756399204,
+      "nmi": 0.12510738817636116
+    },
+    {
+      "espaco": "pixels padronizados (3072)",
+      "algoritmo": "K-Means",
+      "hiperparametros": "K=6, n_init=10, semente=42",
+      "n_grupos": 6,
+      "n_ruidos": 0,
+      "silhouette": 0.11209391802549362,
+      "davies_bouldin": 2.264007552356867,
+      "calinski_harabasz": 390.3975489142629,
+      "ari": 0.060505312810871445,
+      "nmi": 0.12429485024961998
+    },
+    {
+      "espaco": "PCA (50), amostra 300",
+      "algoritmo": "Hierárquico ward",
+      "hiperparametros": "K=6, linkage=ward",
+      "n_grupos": 6,
+      "n_ruidos": 0,
+      "silhouette": 0.09528803825378418,
+      "davies_bouldin": 2.2400276109018895,
+      "calinski_harabasz": 31.907499245135604,
+      "ari": 0.07935121913180279,
+      "nmi": 0.1746385553447148
+    },
+    {
+      "espaco": "PCA (50), amostra 300",
+      "algoritmo": "Hierárquico average",
+      "hiperparametros": "K=6, linkage=average",
+      "n_grupos": 6,
+      "n_ruidos": 0,
+      "silhouette": 0.16971373558044434,
+      "davies_bouldin": 1.2453193634220565,
+      "calinski_harabasz": 5.080622467814923,
+      "ari": 0.002935193501966815,
+      "nmi": 0.055899822738094275
+    },
+    {
+      "espaco": "PCA (50 componentes)",
+      "algoritmo": "DBSCAN",
+      "hiperparametros": "eps=27.535, min_samples=5, k-dist=5",
+      "n_grupos": 3,
+      "n_ruidos": 2121,
+      "silhouette": 0.05698410049080849,
+      "davies_bouldin": 1.1535502866645586,
+      "calinski_harabasz": 7.4020276572353,
+      "ari": 0.050136422396758744,
+      "nmi": 0.07373622267253147
+    },
+    {
+      "espaco": "PCA (50 componentes)",
+      "algoritmo": "DBSCAN",
+      "hiperparametros": "eps=36.713, min_samples=5, k-dist=5",
+      "n_grupos": 1,
+      "n_ruidos": 945,
+      "silhouette": NaN,
+      "davies_bouldin": NaN,
+      "calinski_harabasz": NaN,
+      "ari": 0.02488892385176013,
+      "nmi": 0.04497967527503073
+    },
+    {
+      "espaco": "PCA (50 componentes)",
+      "algoritmo": "DBSCAN",
+      "hiperparametros": "eps=45.892, min_samples=5, k-dist=5",
+      "n_grupos": 3,
+      "n_ruidos": 328,
+      "silhouette": 0.3595673441886902,
+      "davies_bouldin": 1.2033378414655356,
+      "calinski_harabasz": 16.053451676125043,
+      "ari": 0.008342864545182304,
+      "nmi": 0.030727637531834457
+    },
+    {
+      "espaco": "PCA (50 componentes)",
+      "algoritmo": "DBSCAN",
+      "hiperparametros": "eps=55.07, min_samples=5, k-dist=5",
+      "n_grupos": 1,
+      "n_ruidos": 132,
+      "silhouette": NaN,
+      "davies_bouldin": NaN,
+      "calinski_harabasz": NaN,
+      "ari": 0.003214056451528919,
+      "nmi": 0.015909713362199762
+    },
+    {
+      "espaco": "pixels padronizados (3072)",
+      "algoritmo": "DBSCAN",
+      "hiperparametros": "eps=33.415, min_samples=5, k-dist=5",
+      "n_grupos": 1,
+      "n_ruidos": 2630,
+      "silhouette": NaN,
+      "davies_bouldin": NaN,
+      "calinski_harabasz": NaN,
+      "ari": 0.045164806322595674,
+      "nmi": 0.08178339984934202
+    },
+    {
+      "espaco": "pixels padronizados (3072)",
+      "algoritmo": "DBSCAN",
+      "hiperparametros": "eps=44.554, min_samples=5, k-dist=5",
+      "n_grupos": 1,
+      "n_ruidos": 1299,
+      "silhouette": NaN,
+      "davies_bouldin": NaN,
+      "calinski_harabasz": NaN,
+      "ari": 0.03972393433772463,
+      "nmi": 0.05910656530006408
+    },
+    {
+      "espaco": "pixels padronizados (3072)",
+      "algoritmo": "DBSCAN",
+      "hiperparametros": "eps=55.692, min_samples=5, k-dist=5",
+      "n_grupos": 1,
+      "n_ruidos": 514,
+      "silhouette": NaN,
+      "davies_bouldin": NaN,
+      "calinski_harabasz": NaN,
+      "ari": 0.015028004408744446,
+      "nmi": 0.03697266729272182
+    },
+    {
+      "espaco": "pixels padronizados (3072)",
+      "algoritmo": "DBSCAN",
+      "hiperparametros": "eps=66.831, min_samples=5, k-dist=5",
+      "n_grupos": 1,
+      "n_ruidos": 204,
+      "silhouette": NaN,
+      "davies_bouldin": NaN,
+      "calinski_harabasz": NaN,
+      "ari": 0.006473633204528463,
+      "nmi": 0.027382216918505797
+    }
+  ],
+  "perfis": {
+    "5": {
+      "n": 1481,
+      "classe_majoritaria": "Metal",
+      "cor_media": [
+        0.6524990797042847,
+        0.6533862948417664,
+        0.6326937079429626
+      ],
+      "exemplos": [
+        1815,
+        4395,
+        704,
+        4241
+      ]
+    },
+    "4": {
+      "n": 991,
+      "classe_majoritaria": "Glass",
+      "cor_media": [
+        0.5610255002975464,
+        0.6059925556182861,
+        0.6648046970367432
+      ],
+      "exemplos": [
+        519,
+        1122,
+        1106,
+        1412
+      ]
+    }
+  },
+  "eta2_perfis": {
+    "eta2_brilho_grupos": 0.33713738557329176,
+    "eta2_brilho_classes": 0.07714690971401049,
+    "eta2_contraste_grupos": 0.47001415493374865,
+    "eta2_contraste_classes": 0.13372041889243091
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "n_imagens": 4752,
+  "n_atributos": 3072,
+  "n_classes": 9,
+  "classes": [
+    {
+      "classe": "Plastic",
+      "n": 921,
+      "percentual": 19.38131313131313,
+      "classe_pt": "Plástico"
+    },
+    {
+      "classe": "Metal",
+      "n": 790,
+      "percentual": 16.624579124579125,
+      "classe_pt": "Metal"
+    },
+    {
+      "classe": "Paper",
+      "n": 500,
+      "percentual": 10.521885521885523,
+      "classe_pt": "Papel"
+    },
+    {
+      "classe": "Miscellaneous Trash",
+      "n": 495,
+      "percentual": 10.416666666666666,
+      "classe_pt": "Lixo diverso"
+    },
+    {
+      "classe": "Cardboard",
+      "n": 461,
+      "percentual": 9.701178451178452,
+      "classe_pt": "Papelão"
+    },
+    {
+      "classe": "Vegetation",
+      "n": 436,
+      "percentual": 9.175084175084175,
+      "classe_pt": "Vegetação"
+    },
+    {
+      "classe": "Glass",
+      "n": 420,
+      "percentual": 8.83838383838384,
+      "classe_pt": "Vidro"
+    },
+    {
+      "classe": "Food Organics",
+      "n": 411,
+      "percentual": 8.6489898989899,
+      "classe_pt": "Orgânicos"
+    },
+    {
+      "classe": "Textile Trash",
+      "n": 318,
+      "percentual": 6.691919191919192,
+      "classe_pt": "Têxteis"
+    }
+  ],
+  "marcos_pca_sem_padronizacao": {
+    "0.8": 39,
+    "0.9": 116,
+    "0.95": 247
+  },
+  "marcos_pca_com_padronizacao": {
+    "0.8": 35,
+    "0.9": 110,
+    "0.95": 246
+  },
+  "var_2_sem": [
+    0.1781746745109558,
+    0.09881126880645752
+  ],
+  "var_2_com": [
+    0.17526063323020935,
+    0.1315162032842636
+  ],
+  "concentracao_distancias": {
+    "sem_padronizacao": 4.1585564613342285,
+    "com_padronizacao": 3.7686281204223633
+  }
+}

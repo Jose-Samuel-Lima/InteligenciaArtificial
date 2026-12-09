@@ -1,0 +1,5 @@
+espaco,algoritmo,hiperparametros,n_grupos,n_ruidos,silhouette,davies_bouldin,calinski_harabasz,ari,nmi,eps
+PCA (50 componentes),DBSCAN,"eps=27.535, min_samples=5, k-dist=5",3,2121,0.05698410049080849,1.1535502866645586,7.4020276572353,0.050136422396758744,0.07373622267253147,27.535
+PCA (50 componentes),DBSCAN,"eps=36.713, min_samples=5, k-dist=5",1,945,,,,0.02488892385176013,0.04497967527503073,36.713
+PCA (50 componentes),DBSCAN,"eps=45.892, min_samples=5, k-dist=5",3,328,0.3595673441886902,1.2033378414655356,16.053451676125043,0.008342864545182304,0.030727637531834457,45.892
+PCA (50 componentes),DBSCAN,"eps=55.07, min_samples=5, k-dist=5",1,132,,,,0.003214056451528919,0.015909713362199762,55.07
