@@ -11,9 +11,16 @@ venv/
 reports/models/*.joblib
 reports/predictions/*.npz
 
-# Enunciado da avaliação (fornecido pelo professor, não versionar)
+# Enunciados das avaliações (fornecidos pelo professor, não versionar)
 main_10.pdf
+main.pdf
+main_texto.txt
 
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Atividade 04 - imagens originais e cache vetorizado (grandes, reproduziveis)
+data/raw/realwaste/
+data/processed/realwaste_32.npz
+data/raw/realwaste_origem.json

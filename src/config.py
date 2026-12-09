@@ -140,6 +140,29 @@ LEAKAGE_JUSTIFICATION = {
 }
 
 # --------------------------------------------------------------------------
+# Atividade 04 — RealWaste (PCA, t-SNE e agrupamento de imagens)
+# --------------------------------------------------------------------------
+REALWASTE_IMG_SIZE = (32, 32)          # 32 x 32 x 3 = 3072 atributos
+REALWASTE_DIR = RAW_DIR / "realwaste"   # imagens originais (não versionadas)
+REALWASTE_CACHE = PROCESSED_DIR / "realwaste_32.npz"
+REALWASTE_FIGURES = FIGURES_DIR / "atividade04"
+REALWASTE_TABLES = TABLES_DIR / "atividade04"
+REALWASTE_KAGGLE = "joebeachcapital/realwaste"
+
+# Nomes das pastas do dataset -> rótulo em português (usado nos gráficos/relatório)
+REALWASTE_CLASSES_PT = {
+    "Cardboard": "Papelão",
+    "Food Organics": "Orgânicos",
+    "Glass": "Vidro",
+    "Metal": "Metal",
+    "Miscellaneous Trash": "Lixo diverso",
+    "Paper": "Papel",
+    "Plastic": "Plástico",
+    "Textile Trash": "Têxteis",
+    "Vegetation": "Vegetação",
+}
+
+# --------------------------------------------------------------------------
 # Temas gráficos
 # --------------------------------------------------------------------------
 PALETTE = {

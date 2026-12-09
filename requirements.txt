@@ -8,6 +8,8 @@ jupyter
 joblib
 psutil
 reportlab
+kagglehub
+pillow
 torch>=2.0
 codecarbon>=2.4
 # Instalacao CPU do PyTorch (evita baixar os pacotes CUDA, de ~2 GB):
