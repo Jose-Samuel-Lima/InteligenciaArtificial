@@ -119,7 +119,11 @@ def rodar_tsne(
     parametros = dict(
         n_components=2,
         perplexity=perplexidade,
-        init="pca",
+        # A inicialização por PCA é determinística e ignora ``random_state``;
+        # com ela, duas sementes produzem exatamente a mesma projeção. Para
+        # avaliar a estabilidade entre sementes, usamos a inicialização
+        # aleatória, que de fato depende de ``random_state``.
+        init="random",
         learning_rate="auto",
         random_state=random_state,
         verbose=0 if not verbose else 1,
