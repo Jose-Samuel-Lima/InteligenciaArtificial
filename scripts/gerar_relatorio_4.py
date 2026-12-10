@@ -42,7 +42,9 @@ CENTER = ParagraphStyle("ABNTCenter", fontName="Times-Roman", fontSize=12, leadi
 COVER_TITLE = ParagraphStyle("CoverTitle", fontName="Times-Bold", fontSize=16,
                              leading=24, alignment=TA_CENTER)
 CAPTION = ParagraphStyle("ABNTCaption", fontName="Times-Roman", fontSize=10,
-                         leading=14, alignment=TA_CENTER, spaceBefore=4, spaceAfter=8)
+                         leading=14, alignment=TA_CENTER, spaceBefore=4, spaceAfter=4)
+SOURCE = ParagraphStyle("ABNTSource", fontName="Times-Roman", fontSize=9,
+                        leading=12, alignment=TA_CENTER, spaceAfter=8)
 TABLE_CELL = ParagraphStyle("ABNTCell", fontName="Times-Roman", fontSize=8, leading=10)
 TABLE_HEAD = ParagraphStyle("ABNTHead", fontName="Times-Bold", fontSize=8, leading=10)
 
@@ -77,17 +79,29 @@ def tabela(df: pd.DataFrame, legenda: str | None = None, max_linhas: int = 30):
         else:
             d[c] = d[c].astype(str)
 
-    cabecalho = [Paragraph(str(c), TABLE_HEAD) for c in d.columns]
+    def _cabecalho(texto: str) -> str:
+        # Evita quebra no meio de nomes compostos longos.
+        return (str(texto)
+                .replace("Davies-Bouldin", "Davies-<br/>Bouldin")
+                .replace("Calinski-Harabasz", "Calinski-<br/>Harabasz"))
+
+    cabecalho = [Paragraph(_cabecalho(c), TABLE_HEAD) for c in d.columns]
     linhas = [[Paragraph(str(v), TABLE_CELL) for v in row] for row in d.values.tolist()]
     dados = [cabecalho] + linhas
 
     pesos = [
-        max([len(str(c)) for c in d.columns] +
+        max([len(str(d.columns[j]))] +
             [len(str(row[j])) for row in d.values.tolist()])
         for j in range(len(d.columns))
     ]
     total = sum(pesos) or 1
-    larguras = [16 * cm * p / total for p in pesos]
+    # Reserva uma largura mínima para colunas numéricas e distribui o restante
+    # proporcionalmente ao conteúdo; sem isso, cabeçalhos longos esmagam
+    # colunas como "k 80%".
+    largura_total = 16 * cm
+    base = min(1.1 * cm, largura_total / max(len(d.columns), 1))
+    resto = largura_total - base * len(d.columns)
+    larguras = [base + resto * p / total for p in pesos]
 
     t = Table(dados, colWidths=larguras, repeatRows=1, hAlign="LEFT")
     t.setStyle(TableStyle([
@@ -99,9 +113,10 @@ def tabela(df: pd.DataFrame, legenda: str | None = None, max_linhas: int = 30):
         ("TOPPADDING", (0, 0), (-1, -1), 2),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
     ]))
+    fonte = Paragraph("Fonte: elaborado pelo autor (2026).", SOURCE)
     if legenda:
-        return KeepTogether([Paragraph(legenda, CAPTION), t])
-    return t
+        return KeepTogether([Paragraph(legenda, CAPTION), t, fonte])
+    return KeepTogether([t, fonte])
 
 
 def figura(nome: str, legenda: str, largura: float = 16 * cm):
@@ -115,10 +130,17 @@ def figura(nome: str, legenda: str, largura: float = 16 * cm):
         altura = max_altura
         largura = altura * iw / ih
     img = Image(str(caminho), width=largura, height=altura)
-    return KeepTogether([img, Paragraph(legenda, CAPTION)])
+    return KeepTogether([
+        img,
+        Paragraph(legenda, CAPTION),
+        Paragraph("Fonte: elaborado pelo autor (2026).", SOURCE),
+    ])
 
 
 def _numero_pagina(canvas, documento):
+    # ABNT: a capa não recebe número; a contagem continua a partir dela.
+    if canvas.getPageNumber() == 1:
+        return
     canvas.saveState()
     canvas.setFont("Times-Roman", 10)
     canvas.drawCentredString(A4[0] / 2, 1.1 * cm, str(canvas.getPageNumber()))
@@ -131,6 +153,7 @@ def main() -> None:
     res = _json("resultados.json")
 
     classes = _csv("classes.csv")
+    estat = _csv("estatisticas_atributos.csv")
     comparacao = _csv("comparacao_padronizacao.csv")
     erro = _csv("erro_reconstrucao.csv")
     resumo = _csv("resumo_clustering.csv")
@@ -246,6 +269,14 @@ def main() -> None:
         "centralização nem fundo uniforme. Por isso, iluminação, sombra e fundo "
         "entram na distância euclidiana junto com o material."
     ))
+    story.append(par(
+        f"As médias dos {d} atributos ficaram entre "
+        f"{estat['media'].min():.2f} e {estat['media'].max():.2f}, e os desvios "
+        f"padrão entre {estat['desvio_padrao'].min():.2f} e "
+        f"{estat['desvio_padrao'].max():.2f}; nenhum atributo é constante. "
+        "Como os pixels não têm a mesma variabilidade, a padronização evita que "
+        "os de maior desvio dominem a distância euclidiana."
+    ))
 
     story.append(par(
         "A padronização foi comparada com a simples centralização. A Tabela 2 "
@@ -255,9 +286,16 @@ def main() -> None:
         "mesmo peso a todos os pixels, mas amplifica a variabilidade de pixels "
         "quase constantes; a decisão foi padronizar e discutir esse efeito."
     ))
-    tab_comp = comparacao.rename(columns={
+    tab_comp = comparacao.copy()
+    tab_comp["espaco"] = tab_comp["espaco"].map({
+        "sem_padronizacao": "Apenas centralizado",
+        "com_padronizacao": "Padronizado (z-score)",
+    }).fillna(tab_comp["espaco"])
+    tab_comp["var_2"] = 100 * tab_comp["var_2"]
+    tab_comp["var_50"] = 100 * tab_comp["var_50"]
+    tab_comp = tab_comp.rename(columns={
         "espaco": "Espaço", "k_80": "k 80%", "k_90": "k 90%", "k_95": "k 95%",
-        "var_2": "Variância PC1+PC2", "var_50": "Variância 50 PCs",
+        "var_2": "Variância PC1+PC2 (%)", "var_50": "Variância 50 PCs (%)",
         "razao_media_desvio_distancias": "Média/desvio das distâncias",
     })
     story.append(tabela(tab_comp, "Tabela 2 — Comparação entre pixels apenas "
@@ -266,6 +304,9 @@ def main() -> None:
     story.append(figura("05_pca_com_sem_padronizacao.png",
                         "Figura 3 — Projeção PCA 2D sem padronização e com "
                         "padronização, colorida pelas classes."))
+    por_espaco = comparacao.set_index("espaco")
+    cru = por_espaco.loc["sem_padronizacao"]
+    pad = por_espaco.loc["com_padronizacao"]
     story.append(par(
         f"Com padronização, são necessárias {k80}, {k90} e {k95} componentes "
         f"para 80%, 90% e 95% da variância, respectivamente. As duas primeiras "
@@ -273,10 +314,13 @@ def main() -> None:
         f"{var50:.2f}%. Isso mostra que a informação está distribuída em muitas "
         "direções: duas dimensões são insuficientes para representar as imagens, "
         "embora possam revelar tendências. A diferença entre centralizar e "
-        "padronizar foi modesta — sem padronização, seriam 39, 116 e 247 "
-        "componentes —, porque os pixels já compartilham a escala [0, 1]; a "
-        "padronização ainda assim reduziu a razão média/desvio das distâncias "
-        "de 4,16 para 3,77, tornando-as um pouco menos concentradas."
+        f"padronizar foi modesta — sem padronização, seriam {int(cru['k_80'])}, "
+        f"{int(cru['k_90'])} e {int(cru['k_95'])} componentes —, porque os "
+        "pixels já compartilham a escala [0, 1]; a padronização ainda assim "
+        "reduziu a razão média/desvio das distâncias de "
+        f"{cru['razao_media_desvio_distancias']:.2f} para "
+        f"{pad['razao_media_desvio_distancias']:.2f}, tornando-as um pouco menos "
+        "concentradas."
     ))
 
     # ------------------------------------------------------------------
@@ -356,10 +400,12 @@ def main() -> None:
         "Com perplexidade baixa (5), o método enfatiza vizinhanças muito locais "
         "e fragmenta as classes em vários grupos pequenos. Com 30 e 50, a "
         "estrutura global fica mais estável, mas algumas classes continuam "
-        "misturadas em todas as configurações — especialmente as que compartilham "
-        "cor, brilho e fundo. Entre sementes diferentes, a forma dos grupos muda, "
-        "mas a proximidade relativa de algumas classes se mantém; isso indica "
-        "que a visualização é útil para explorar, não para provar separação."
+        "misturadas em todas as configurações — especialmente Textile Trash, "
+        "Miscellaneous Trash e Metal, que compartilham cor, brilho e fundo com "
+        "Plástico, Vidro e resíduos orgânicos. Entre sementes diferentes, a "
+        "forma e a posição dos grupos mudam, mas a proximidade relativa de "
+        "algumas classes se mantém; isso indica que a visualização é útil para "
+        "explorar, não para provar separação."
     ))
     story.append(par(
         "Comparado ao PCA 2D, o t-SNE tende a produzir grupos visualmente mais "
@@ -388,9 +434,9 @@ def main() -> None:
         "O K-Means foi ajustado no espaço PCA de 50 componentes, para K entre 2 "
         "e 12. A Figura 10 mostra a inércia (cotovelo) e o Silhouette médio. "
         f"O maior Silhouette ocorreu em K = {k}; esse foi o valor escolhido. "
-        "Os dois critérios não apontam necessariamente o mesmo K: a inércia "
-        "sempre diminui com K, enquanto o Silhouette penaliza grupos mal "
-        "separados."
+        "A inércia cai rapidamente até K = 4–5 e depois desacelera, enquanto o "
+        "Silhouette máximo está em K = 6; como o cotovelo é suave, adotamos o "
+        "Silhouette, que mede diretamente coesão e separação."
     ))
     story.append(figura("10_cotovelo_silhouette.png",
                         "Figura 10 — Inércia e Silhouette médio para K entre 2 e 12."))
@@ -467,6 +513,10 @@ def main() -> None:
     tab_db = pd.concat([dbscan_pca, dbscan_px], ignore_index=True)
     tab_db = tab_db[["espaco", "eps", "n_grupos", "n_ruidos",
                      "silhouette", "davies_bouldin", "calinski_harabasz", "ari", "nmi"]]
+    tab_db["espaco"] = tab_db["espaco"].replace({
+        "PCA (50 componentes)": "PCA-50",
+        "pixels padronizados (3072)": "Pixels 3072",
+    })
     tab_db = tab_db.rename(columns={
         "espaco": "Espaço", "eps": "eps", "n_grupos": "Grupos",
         "n_ruidos": "Ruídos", "silhouette": "Silhouette",
@@ -501,6 +551,11 @@ def main() -> None:
     tab_resumo = resumo[["espaco", "algoritmo", "n_grupos", "n_ruidos",
                          "silhouette", "davies_bouldin", "calinski_harabasz",
                          "ari", "nmi"]].copy()
+    tab_resumo["espaco"] = tab_resumo["espaco"].replace({
+        "PCA (50 componentes)": "PCA-50",
+        "pixels padronizados (3072)": "Pixels 3072",
+        "PCA (50), amostra 300": "PCA-50, amostra 300",
+    })
     tab_resumo = tab_resumo.rename(columns={
         "espaco": "Espaço", "algoritmo": "Algoritmo", "n_grupos": "Grupos",
         "n_ruidos": "Ruídos", "silhouette": "Silhouette",
@@ -526,12 +581,19 @@ def main() -> None:
         "às nove classes: vários grupos podem representar o mesmo material ou um "
         "fator visual comum."
     ))
+    mapa_classes = dict(zip(classes["classe"], classes["classe_pt"]))
+    perfis_ord = perfis.sort_values("pureza", ascending=False).reset_index(drop=True)
+    top1, top2 = perfis_ord.iloc[0], perfis_ord.iloc[1]
+    top1_classe = mapa_classes.get(top1["classe_majoritaria"], top1["classe_majoritaria"])
+    top2_classe = mapa_classes.get(top2["classe_majoritaria"], top2["classe_majoritaria"])
     story.append(par(
         "A matriz cluster x classe (Figura 15) mostra a distribuição dos "
-        "materiais em cada grupo. Alguns grupos têm uma classe dominante clara, "
-        "enquanto outros misturam vários materiais. A Tabela 6 apresenta a "
-        "pureza e os descritores médios de captura (brilho, contraste e cor) "
-        "de cada grupo."
+        "materiais em cada grupo. Nenhum grupo tem pureza alta: o maior valor é "
+        f"o do grupo {int(top1['grupo'])} ({100 * top1['pureza']:.1f}% de "
+        f"{top1_classe}), seguido do grupo {int(top2['grupo'])} "
+        f"({100 * top2['pureza']:.1f}% de {top2_classe}); os demais ficam abaixo "
+        "de 25%. A Tabela 6 apresenta a pureza e os descritores médios de "
+        "captura (brilho, contraste e cor) de cada grupo."
     ))
     story.append(figura("14_matriz_cluster_classe.png",
                         "Figura 15 — Matriz cluster x classe para o K-Means."))
@@ -541,7 +603,6 @@ def main() -> None:
         "contraste_medio": "Contraste médio", "R_medio": "R médio",
         "G_medio": "G médio", "B_medio": "B médio",
     })
-    mapa_classes = dict(zip(classes["classe"], classes["classe_pt"]))
     tab_perfis["Classe majoritária"] = tab_perfis["Classe majoritária"].map(mapa_classes).fillna(
         tab_perfis["Classe majoritária"]
     )
@@ -589,8 +650,20 @@ def main() -> None:
         "semelhanças visuais mais amplas (iluminação, fundo, cor dominante e "
         "enquadramento), que atravessam os materiais."
     ))
+    perfis_tam = perfis.sort_values("n", ascending=False).reset_index(drop=True)
+    g1, g2 = perfis_tam.iloc[0], perfis_tam.iloc[1]
+    g1_classe = mapa_classes.get(g1["classe_majoritaria"], g1["classe_majoritaria"])
+    g2_classe = mapa_classes.get(g2["classe_majoritaria"], g2["classe_majoritaria"])
     story.append(par(
-        "Os dois maiores grupos (Figura 17) ilustram esse ponto: as imagens "
+        "Os dois maiores grupos (Figura 17) ilustram esse ponto. O grupo "
+        f"{int(g1['grupo'])} reúne {int(g1['n'])} imagens (maioria {g1_classe}, "
+        f"{100 * g1['pureza']:.1f}%), tem brilho médio {g1['brilho_medio']:.2f} "
+        f"e cor média quase neutra (R={g1['R_medio']:.2f}, "
+        f"G={g1['G_medio']:.2f}, B={g1['B_medio']:.2f}). O grupo "
+        f"{int(g2['grupo'])} tem {int(g2['n'])} imagens (maioria {g2_classe}, "
+        f"{100 * g2['pureza']:.1f}%), é um pouco mais escuro e azulado "
+        f"(brilho {g2['brilho_medio']:.2f}; R={g2['R_medio']:.2f}, "
+        f"G={g2['G_medio']:.2f}, B={g2['B_medio']:.2f}). Em ambos, as imagens "
         "compartilham tom e composição, mas podem pertencer a materiais "
         "diferentes. O agrupamento descreve semelhança; não explica por que ela "
         "ocorre nem garante que o material seja o fator organizador."
